@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Maze study: 12 conditions</title>
+<style>body{font:18px/1.5 system-ui;max-width:1100px;margin:35px auto;padding:20px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #ccc}a{margin-right:12px;color:#176b8a}</style>
+<h1>Maze study: six versions, two instructors</h1><p>Marie is the expert. Alice played once a long time ago. The link assigns the instructor; participants do not choose.</p><p>Use Preview to review without sending results. Direct participant links send results outside Prolific. Prolific base links use Prolific mode; configure Prolific to append the participant, study and session identifiers.</p><p>Version 2c contains editable starter materials. Review its instructions and examples before collecting data.</p><table><thead><tr><th>Version</th><th>Instructor</th><th>Links</th></tr></thead><tbody id="links"></tbody></table>
+<script>
+for (const version of ['1a','1b','2a','2b','2c','3']) for (const instructor of ['marie','alice']) {
+ const tr=document.createElement('tr');for(const text of [version,instructor==='marie'?'Marie (expert)':'Alice (played once)']) {const td=document.createElement('td');td.textContent=text;tr.append(td)}
+ const td=document.createElement('td');for(const [label,suffix] of [['Preview','&preview=1'],['Direct participant','&mode=directLink'],['Prolific base link','']]) {const a=document.createElement('a');a.textContent=label;a.href='./?version='+version+'&instructor='+instructor+suffix;td.append(a)}tr.append(td);document.getElementById('links').append(tr);
+}
+</script></html>
