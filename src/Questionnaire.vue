@@ -19,20 +19,49 @@
           </div>
         </template>
         <template v-else-if="step === 3">
-          <p class="anchor">{{ config.anchor }}</p>
-          <template v-for="item in config.colourItems">
-            <div v-if="item.id === 'purple' && isNovelColour" :key="item.id + '-before'" class="novel-question">
-              <label for="purple-before">{{ config.purpleBeforePrompt }}</label>
+          <div
+            v-for="item in config.colourItems"
+            :key="item.id"
+          >
+            <div
+              v-if="item.id === 'purple' && isNovelColour"
+              class="novel-question"
+            >
+              <label for="purple-before">
+                {{ config.purpleBeforePrompt }}
+              </label>
+
               <select id="purple-before" v-model="purpleBefore">
                 <option disabled value="">Select an answer</option>
-                <option v-for="o in config.recallOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+
+                <option
+                  v-for="o in config.recallOptions"
+                  :key="o.value"
+                  :value="o.value"
+                >
+                  {{ o.label }}
+                </option>
               </select>
             </div>
-            <RecallItem :key="item.id" v-model="colourAnswers[item.id]" :id="'colour-' + item.id" :title="item.title"
-              :prompt="item.id === 'purple' && isNovelColour ? config.purpleAfterPrompt : item.prompt"
-              :consideration-options="config.considerationOptions" :detail-options="config.valueOptions"
-              :detail-prompt="'What point value did you think ' + item.id + ' cells had at that point?'" />
-          </template>
+
+            <RecallItem
+              v-model="colourAnswers[item.id]"
+              :id="'colour-' + item.id"
+              :title="item.title"
+              :prompt="
+                item.id === 'purple' && isNovelColour
+                  ? config.purpleAfterPrompt
+                  : item.prompt
+              "
+              :consideration-options="config.considerationOptions"
+              :detail-options="config.valueOptions"
+              :detail-prompt="
+                'What score did you think ' +
+                item.id +
+                ' cells had at that point?'
+              "
+            />
+          </div>
         </template>
         <template v-else-if="step === 4">
           <p class="anchor">{{ config.anchor }}</p>
@@ -47,11 +76,53 @@
             detail-prompt="How did you think colour values on even-numbered rounds differed from those on odd-numbered rounds?" />
         </template>
         <template v-else-if="step === 6">
-          <label for="completeness">{{ config.completenessPrompt }}</label>
-          <select id="completeness" v-model="completeness">
+          <label for="completeness-after-practice">
+            {{ config.completenessAfterPracticePrompt }}
+          </label>
+
+          <select
+            id="completeness-after-practice"
+            v-model="completenessAfterPractice"
+          >
             <option disabled value="">Select an answer</option>
-            <option v-for="o in config.completenessOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+
+            <option
+              v-for="o in config.completenessOptions"
+              :key="o.value"
+              :value="o.value"
+            >
+              {{ o.label }}
+            </option>
           </select>
+
+          <label for="completeness-after-summary">
+            {{ config.completenessAfterSummaryPrompt }}
+          </label>
+
+          <select
+            id="completeness-after-summary"
+            v-model="completenessAfterSummary"
+          >
+            <option disabled value="">Select an answer</option>
+
+            <option
+              v-for="o in config.completenessOptions"
+              :key="o.value"
+              :value="o.value"
+            >
+              {{ o.label }}
+            </option>
+          </select>
+
+          <label for="completeness-change-explanation">
+            {{ config.completenessChangePrompt }}
+          </label>
+
+          <textarea
+            id="completeness-change-explanation"
+            v-model="completenessChangeExplanation"
+            rows="7"
+          ></textarea>
         </template>
         <template v-else-if="step === 7">
           <p>{{ config.finalSummaryPrompt }}</p>
@@ -75,7 +146,7 @@ export default {
   data() { return { config, step: 1, saving: false, finished: false, saveError: '', savedPages: [], summaryBefore: '', summaryAfter: '',
     titles: ['Rule summary','Movement rules','Individual colours','Colour combinations','Round number','Completeness of the instructions','Final rule summary'],
     movement: Object.fromEntries(config.movementItems.map(item => [item.id, ''])),
-    colourAnswers: Object.fromEntries(config.colourItems.map(item => [item.id, blank()])), interaction: blank(), parity: blank(), purpleBefore: '', completeness: '' }; },
+    colourAnswers: Object.fromEntries(config.colourItems.map(item => [item.id, blank()])), interaction: blank(), parity: blank(), purpleBefore: '', completenessAfterPractice: '',completenessAfterSummary: '',completenessChangeExplanation: '' }; },
   computed: {
     timingPhase() { return 'retrospective_questionnaire_' + this.step; },
     isNovelColour() { return variant.id === '2c'; },
@@ -85,7 +156,19 @@ export default {
       if (this.step === 3) return config.colourItems.every(item => complete(this.colourAnswers[item.id],config.considerationOptions,config.valueOptions)) && (!this.isNovelColour || allowed(config.recallOptions,this.purpleBefore));
       if (this.step === 4) return complete(this.interaction,config.interactionConsiderationOptions,config.interactionMechanisms);
       if (this.step === 5) return complete(this.parity,config.parityConsiderationOptions,config.parityMechanisms);
-      if (this.step === 6) return allowed(config.completenessOptions,this.completeness);
+      if (this.step === 6) {
+        return (
+          allowed(
+            config.completenessOptions,
+            this.completenessAfterPractice
+          ) &&
+          allowed(
+            config.completenessOptions,
+            this.completenessAfterSummary
+          ) &&
+          this.completenessChangeExplanation.trim().length > 0
+        );
+      }
       return this.step === 7 && !!this.summaryAfter.trim();
     }
   },
@@ -94,7 +177,7 @@ export default {
       const out = { questionnaire_revision: config.revision, retrospective_anchor: config.anchor,
         rule_summary_before: this.summaryBefore.trim(), rule_summary_after: this.summaryAfter.trim(),
         summary_before_prompt: config.firstSummaryPrompt, summary_after_prompt: config.finalSummaryPrompt,
-        completeness_prior: this.completeness || 'not_reached', completeness_prompt: config.completenessPrompt,
+        completeness_after_practice: this.completenessAfterPractice || 'not_reached', completeness_after_summary: this.completenessAfterSummary || 'not_reached', completeness_change_explanation: this.completenessChangeExplanation.trim(), completeness_after_practice_prompt: config.completenessAfterPracticePrompt, completeness_after_summary_prompt: config.completenessAfterSummaryPrompt, completeness_change_prompt: config.completenessChangePrompt,
         novel_colour_questions_shown: this.isNovelColour && this.step >= 3,
         purple_before_example_considered: this.isNovelColour ? (this.purpleBefore || 'not_reached') : 'not_applicable',
         purple_before_example_prompt: this.isNovelColour ? config.purpleBeforePrompt : 'not_applicable',
@@ -114,7 +197,7 @@ export default {
       addRecall('interaction',this.interaction,config.interactionPrompt);
       addRecall('parity',this.parity,config.parityPrompt);
       out.questionnaire_answers_json = JSON.stringify({ movement: this.movement, colours: this.colourAnswers, interaction: this.interaction, parity: this.parity,
-        purple_before_example: this.isNovelColour ? this.purpleBefore : 'not_applicable', completeness: this.completeness });
+        purple_before_example: this.isNovelColour ? this.purpleBefore : 'not_applicable', completeness_after_practice: this.completenessAfterPractice, completeness_after_summary: this.completenessAfterSummary, completeness_change_explanation: this.completenessChangeExplanation.trim() });
       return out;
     },
     advance() {

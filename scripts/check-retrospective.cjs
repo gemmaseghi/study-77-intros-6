@@ -42,7 +42,9 @@ async function run(id,instructor){
  q.interaction={consideration:'effect',detail:'other',other:''};assert(!q.canContinue);q.interaction.other='An unknown combination.\nMaybe orange and blue.';
  q.advance();await Vue.nextTick();assert.equal(q.step,5);
  q.parity={consideration:'cannot_remember',detail:'',other:''};q.advance();await Vue.nextTick();assert.equal(q.step,6);
- q.completeness='unsure';q.advance();await Vue.nextTick();assert.equal(q.step,7);
+ q.completenessAfterPractice = 'complete';
+ q.completenessAfterSummary = 'unsure';
+ q.completenessChangeExplanation = 'The examples made me less certain that all rules had been explained.';q.advance();await Vue.nextTick();assert.equal(q.step,7);
  q.advance();assert(!q.finished);q.summaryAfter='Revised rules.\nStill uncertain.';q.advance();q.advance();q.$destroy();
  const final=rows.find(r=>r.trial_type==='questionnaire');assert(final);
  assert.equal(rows.filter(r=>r.trial_type==='questionnaire').length,1);assert.equal(rows.filter(r=>r.trial_type==='questionnaire_page').length,6);
